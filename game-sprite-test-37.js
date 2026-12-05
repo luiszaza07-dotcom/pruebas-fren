@@ -157,7 +157,7 @@ if(kind==='guard'){
  visualAction=moving?'walk':active||defenseState().remaining?'attack':'idle';
  let clock=u.spriteClock||0;
  let guardFrame=visualAction==='walk'?Math.floor(clock/115)%8:visualAction==='attack'?Math.floor(clock/110)%8:Math.floor(clock/220)%8;
- let art=rivalArt(visualAction,guardFrame,dir>4);
+ let art=rivalArt(visualAction,guardFrame,dir>4,true);
  u.sprite.scale.set(1.12,1.4,1);u.sprite.center.set(.5,18/240);u.sprite.position.y=.02;
  u.sprite.material.map=art||spriteTexture(appearance,dir,f,variant,action);
  return;
@@ -217,9 +217,9 @@ function villageEvents(){
 const rivalVisuals=new Map(),rivalAtlas=new Image(),rivalFrames=new Map();
 rivalAtlas.src=encodeURI('Hoja de sprites del guerrero medieval.png');
 const rivalRows={walk:[35,210,[240,378,510,646,780,916,1047,1181,1300]],attack:[231,420,[240,378,510,646,780,925,1052,1181,1300]],idle:[823,1014,[240,380,515,650,785,920,1055,1190,1300]]};
-function rivalArt(action,frame,flip=false){
+function rivalArt(action,frame,flip=false,ally=false){
  if(!rivalAtlas.complete||!rivalAtlas.naturalWidth)return null;
- let [y0,y1,xs]=rivalRows[action]||rivalRows.idle;let j=frame%(xs.length-1),key=[action,j,flip].join(':');if(rivalFrames.has(key))return rivalFrames.get(key);
+ let [y0,y1,xs]=rivalRows[action]||rivalRows.idle;let j=frame%(xs.length-1),key=[action,j,flip,ally].join(':');if(rivalFrames.has(key))return rivalFrames.get(key);
  let cv=document.createElement('canvas');cv.width=192;cv.height=240;let a=cv.getContext('2d'),tmp=document.createElement('canvas');tmp.width=xs[j+1]-xs[j];tmp.height=y1-y0;let q=tmp.getContext('2d',{willReadFrequently:true});q.drawImage(rivalAtlas,xs[j]*rivalAtlas.naturalWidth/1536,y0*rivalAtlas.naturalHeight/1024,tmp.width*rivalAtlas.naturalWidth/1536,tmp.height*rivalAtlas.naturalHeight/1024,0,0,tmp.width,tmp.height);
  let im=q.getImageData(0,0,tmp.width,tmp.height),p=im.data,w=tmp.width,h=tmp.height;
  // Preserve actual alpha where present; otherwise remove smooth background connected to crop borders.
@@ -232,7 +232,7 @@ function rivalArt(action,frame,flip=false){
  }
  // Crop lower shadow fringe and isolate the main figure.
  for(let y=h-13;y<h;y++)for(let x=0;x<w;x++)p[(y*w+x)*4+3]=0;
- cleanVillagerFrame(im);q.putImageData(im,0,0);let left=w,right=0,top=h,bottom=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>100){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+ cleanVillagerFrame(im);if(ally){for(let k=0;k<p.length;k+=4){let r=p[k],g=p[k+1],b=p[k+2];if(p[k+3]>0&&r>g*1.45&&r>b*1.35&&r-g>24&&g<r*.69){p[k]=Math.round(b*.75+g*.2);p[k+1]=Math.round(g*.6+r*.35);p[k+2]=Math.min(255,Math.round(r*.95+g*.16));}}}q.putImageData(im,0,0);let left=w,right=0,top=h,bottom=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>100){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
  if(right<=left||bottom<=top)return null;
  let scale=1.12,bw=right-left+1,bh=bottom-top+1;a.imageSmoothingEnabled=false;if(flip){a.translate(192,0);a.scale(-1,1);}a.drawImage(tmp,left,top,bw,bh,(192-bw*scale)/2,222-bh*scale,bw*scale,bh*scale);
  let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;rivalFrames.set(key,t);return t;
