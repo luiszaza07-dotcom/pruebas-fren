@@ -299,8 +299,8 @@ body.art-login #demo-entry{position:absolute;top:87.5%;left:35%;width:32%;margin
 
                 <form id="auth-form" onsubmit="return false">
                     <div class="input-group">
-                        <label for="username">Correo electrónico</label>
-                        <input type="email" id="username" placeholder="tu@correo.com" required autocomplete="email">
+                        <label for="username" id="identifier-label">Usuario o correo</label>
+                        <input type="text" id="username" placeholder="Usuario o correo" required autocomplete="username">
                     </div>
 
                     <div class="input-group">
@@ -316,7 +316,7 @@ body.art-login #demo-entry{position:absolute;top:87.5%;left:35%;width:32%;margin
         </div>
     </div>
 
-    <script type="module" src="./login-firebase.js?v=77"></script>
+    <script type="module" src="./login-firebase.js?v=78"></script>
 <script>const loginArt=new Image();loginArt.onload=()=>document.body.classList.add('art-login');loginArt.onerror=()=>{};loginArt.src='./fondo.jpg';</script>
 <script>
 document.getElementById('demo-entry').addEventListener('click',()=>{
