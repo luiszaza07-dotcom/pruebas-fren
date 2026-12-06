@@ -156,7 +156,7 @@ if(kind==='guard'){
  let active=camp&&camp.hp>0&&Math.hypot(guardState.x-camp.x,guardState.z-camp.z)<=2.3;
  visualAction=moving?'walk':active||defenseState().remaining?'attack':'idle';
  let clock=u.spriteClock||0;
- let guardFrame=visualAction==='walk'?Math.floor(clock/115)%8:visualAction==='attack'?Math.floor(clock/110)%8:Math.floor(clock/220)%8;
+ let guardFrame=visualAction==='walk'?Math.floor(clock/115)%8:visualAction==='attack'?Math.floor(clock/180)%8:Math.floor(clock/220)%8;visualAction==='walk'?Math.floor(clock/115)%8:visualAction==='attack'?Math.floor(clock/110)%8:Math.floor(clock/220)%8;
  let art=rivalArt(visualAction,guardFrame,dir>4,true);
  u.sprite.scale.set(1.12,1.4,1);u.sprite.center.set(.5,18/240);u.sprite.position.y=.02;
  u.sprite.material.map=art||spriteTexture(appearance,dir,f,variant,action);
