@@ -273,6 +273,11 @@ body.art-login #reset-password{position:absolute;top:81.8%;left:35%;width:32%;ma
 #demo-entry{display:block;margin:12px auto 0;padding:7px 12px;color:#ffe4a0;background:#332619;border:1px solid #aa8648;border-radius:4px;font:inherit;font-size:13px;cursor:pointer}
 body.art-login #demo-entry{position:absolute;top:87.5%;left:35%;width:32%;margin:0;padding:4px;font-size:clamp(9px,min(1.2vw,2vh),18px)}
 @media(max-width:600px) and (orientation:portrait){body.art-login #demo-entry{position:static;width:100%;margin:10px auto 0;font-size:14px}}
+
+#dev-entry{display:block;margin:8px auto 0;padding:7px 12px;color:#ffe4a0;background:#332619;border:1px solid #aa8648;border-radius:4px;font:inherit;font-size:13px;text-align:center;text-decoration:none}
+body.art-login #demo-entry{left:35%;width:15.5%}
+body.art-login #dev-entry{position:absolute;top:87.5%;left:51.5%;width:15.5%;box-sizing:border-box;margin:0;padding:4px;font-size:clamp(9px,min(1.2vw,2vh),18px)}
+@media(max-width:600px) and (orientation:portrait){body.art-login #demo-entry,body.art-login #dev-entry{position:static;width:100%;margin:10px auto 0;font-size:14px}}
 </style>
 </head>
 <body>
@@ -311,7 +316,7 @@ body.art-login #demo-entry{position:absolute;top:87.5%;left:35%;width:32%;margin
                     <button type="submit" class="btn-gold" id="submit-btn" disabled>ENTRAR</button>
                 </form>
 
-                <div class="status-msg" id="status-msg" role="status" aria-live="polite"></div><button id="reset-password" type="button" disabled>¿Olvidaste tu contraseña?</button><button id="demo-entry" type="button">Entrar como invitado de prueba</button>
+                <div class="status-msg" id="status-msg" role="status" aria-live="polite"></div><button id="reset-password" type="button" disabled>¿Olvidaste tu contraseña?</button><button id="demo-entry" type="button">Invitado de prueba</button><a id="dev-entry" href="./index.html" title="Entorno local público de desarrollo, sin cuenta ni permisos de administración">Acceso de desarrollo</a>
             </div>
         </div>
     </div>
