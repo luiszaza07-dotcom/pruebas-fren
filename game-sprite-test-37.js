@@ -250,13 +250,26 @@ function rivalCamps(){
  }
  return state.rivalCamps;
 }
+// Troll atlas: crop source art once, cache textures, keep feet aligned.
+const trollAtlas=new Image(),trollCache=new Map();
+trollAtlas.src='./Gemini_Generated_Image_e2monse2monse2mo.jpg';
+const trollRects={idle:[[1036,332,150,126],[1190,332,126,126],[1347,332,137,126]],walk:[[194,39,112,132],[349,39,112,132],[509,39,112,132],[666,39,112,132]],attack:[[29,313,117,145],[175,469,151,140],[325,481,151,128],[486,481,149,128],[643,480,149,128]]};
+function trollArt(action,frame){
+ if(!trollAtlas.complete||!trollAtlas.naturalWidth)return null;
+ const list=trollRects[action]||trollRects.idle,j=frame%list.length,key=action+':'+j;if(trollCache.has(key))return trollCache.get(key);
+ const [x,y,w,h]=list[j],tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;const q=tmp.getContext('2d',{willReadFrequently:true});
+ q.drawImage(trollAtlas,x*trollAtlas.naturalWidth/1662,y*trollAtlas.naturalHeight/928,w*trollAtlas.naturalWidth/1662,h*trollAtlas.naturalHeight/928,0,0,w,h);
+ const im=q.getImageData(0,0,w,h),p=im.data;let l=w,r=0,t=h,b=0;
+ for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){let k=(yy*w+xx)*4,min=Math.min(p[k],p[k+1],p[k+2]),max=Math.max(p[k],p[k+1],p[k+2]);if(min>205&&max-min<26){p[k+3]=0;continue;}if(p[k+3]>0){l=Math.min(l,xx);r=Math.max(r,xx);t=Math.min(t,yy);b=Math.max(b,yy);}}
+ if(r<l||b<t)return null;q.putImageData(im,0,0);const cv=document.createElement('canvas');cv.width=192;cv.height=240;const a=cv.getContext('2d'),scale=1.15;let cw=(r-l+1)*scale,ch=(b-t+1)*scale;a.drawImage(tmp,l,t,r-l+1,b-t+1,(192-cw)/2,220-ch,cw,ch);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;trollCache.set(key,tex);return tex;
+}
 function renderRivals(){
  let camps=rivalCamps();
  for(const [id,g] of rivalVisuals){if(!camps[id]||camps[id].hp<=0){scene.remove(g);g.traverse(o=>o.geometry?.dispose());rivalVisuals.delete(id);}}
- camps.forEach((c,i)=>{if(c.hp<=0)return;if(rivalVisuals.has(i)){let g=rivalVisuals.get(i);g.userData.rivals.forEach((sprite,j)=>{sprite.visible=j<c.units;if(!sprite.visible)return;let f=state.paused?(sprite.userData.frame||0):Math.floor(performance.now()/180+j*2)%8;sprite.userData.frame=f;let t=rivalArt('idle',f);if(t&&sprite.material.map!==t){sprite.material.map=t;sprite.material.needsUpdate=true;}});return;}let g=new T.Group();g.position.set(c.x,elevation(c.x,c.z),c.z);
+ camps.forEach((c,i)=>{if(c.hp<=0)return;if(rivalVisuals.has(i)){let g=rivalVisuals.get(i);g.userData.rivals.forEach((sprite,j)=>{sprite.visible=j<c.units;if(!sprite.visible)return;let f=state.paused?(sprite.userData.frame||0):Math.floor(performance.now()/180+j*2)%8;sprite.userData.frame=f;let t=trollArt('idle',f)||rivalArt('idle',f);if(t&&sprite.material.map!==t){sprite.material.map=t;sprite.material.needsUpdate=true;}});return;}let g=new T.Group();g.position.set(c.x,elevation(c.x,c.z),c.z);
  roof(g,0,.1,0,2,1.8,1.5,0x8c402c);box(g,0,0,0,1.8,.12,1.8,0x65472e);box(g,1.1,0,0,.08,2.4,.08,0x503725);box(g,1.5,1.9,0,.8,.45,.06,0xb84235);
  g.userData.camp=i;g.userData.rivals=[];
- for(let j=0;j<3;j++){let sprite=new T.Sprite(new T.SpriteMaterial({map:spriteTexture('rival',0,0),transparent:true,alphaTest:.45,depthWrite:false}));let x=-1.25+j*1.25,z=1.8;sprite.center.set(.5,.08);sprite.scale.set(1.45,1.8,1);sprite.position.set(x,elevation(c.x+x,c.z+z)-g.position.y+.02,z);sprite.userData.rival={camp:i,unit:j};g.add(sprite);g.userData.rivals.push(sprite);}
+ for(let j=0;j<3;j++){let sprite=new T.Sprite(new T.SpriteMaterial({map:spriteTexture('rival',0,0),transparent:true,alphaTest:.45,depthWrite:false}));let x=-1.25+j*1.25,z=1.8;sprite.center.set(.5,.08);sprite.scale.set(2.2,2.75,1);sprite.position.set(x,elevation(c.x+x,c.z+z)-g.position.y+.02,z);sprite.userData.rival={camp:i,unit:j};g.add(sprite);g.userData.rivals.push(sprite);}
 
  scene.add(g);rivalVisuals.set(i,g);});
 }
@@ -266,7 +279,7 @@ function pickRival(e){
 }
 function showRival(info){
  hideUnit();$('buildingPanel').hidden=true;recruitDialog.hidden=true;state.focus=null;unitSelection={kind:'rival',i:info.camp,j:info.unit};
- $('unitPanel').hidden=false;$('unitName').textContent='Guerrero rival #'+(info.unit+1);$('unitPortrait').replaceChildren();let img=document.createElement('img');img.src=(rivalArt('idle',0)||spriteTexture('rival',0,0)).image.toDataURL();img.width=72;img.height=90;$('unitPortrait').append(img);$('unitStats').textContent='Ataque previsto: 8 · Guardián del campamento '+(info.camp+1);$('unitWork').hidden=true;$('unitForest').hidden=true;refreshUnit();
+ $('unitPanel').hidden=false;$('unitName').textContent='Troll enemigo #'+(info.unit+1);$('unitPortrait').replaceChildren();let img=document.createElement('img');img.src=(trollArt('idle',0)||rivalArt('idle',0)||spriteTexture('rival',0,0)).image.toDataURL();img.width=72;img.height=90;$('unitPortrait').append(img);$('unitStats').textContent='Ataque previsto: 8 · Troll del campamento '+(info.camp+1);$('unitWork').hidden=true;$('unitForest').hidden=true;refreshUnit();
 }
 function rivalOrders(){
  if(state.paused)return;
