@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pais del Sol - Inicio de Sesión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Reemplaza 'fondo.jpg' con la ruta de tu imagen del mapa */
+            background: url('fondo.jpg') no-repeat center center / cover;
+            background-color: #2b3a1e;
+            font-family: 'Lora', serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Viñeta sutil para resaltar la interfaz sobre el mapa */
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0.15) 30%, rgba(0,0,0,0.55) 100%);
+            pointer-events: none;
+        }
+
+        /* Título en la esquina superior izquierda */
+        .corner-title {
+            position: absolute;
+            top: 28px;
+            left: 36px;
+            font-family: 'Cinzel', serif;
+            font-size: 46px;
+            font-weight: 700;
+            background: linear-gradient(180deg, #f7df8b 0%, #c89d3c 55%, #8c661c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 1px #1a1107);
+            user-select: none;
+            z-index: 2;
+        }
+
+        /* Marco exterior metálico con remaches */
+        .login-frame {
+            position: relative;
+            z-index: 2;
+            width: 390px;
+            background: linear-gradient(180deg, #5e4b36 0%, #3d2f20 100%);
+            padding: 9px;
+            border: 2px solid #1c130b;
+            border-radius: 6px;
+            box-shadow: 
+                0 20px 45px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(255, 235, 190, 0.25);
+        }
+
+        /* Remaches metálicos en las 4 esquinas */
+        .rivet {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #6e5942, #3b2d1f);
+            border: 1px solid #1c130b;
+            border-radius: 3px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+        }
+        .rivet::after {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #9e8467;
+            box-shadow: inset 0 -1px 1px #1c130b;
+        }
+        .rivet.tl { top: 2px; left: 2px; }
+        .rivet.tr { top: 2px; right: 2px; }
+        .rivet.bl { bottom: 2px; left: 2px; }
+        .rivet.br { bottom: 2px; right: 2px; }
+
+        /* Contenedor interior de madera oscura */
+        .wood-panel {
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.14) 0px,
+                    rgba(0, 0, 0, 0.14) 2px,
+                    transparent 2px,
+                    transparent 7px
+                ),
+                linear-gradient(180deg, #2d1f14 0%, #1d130c 100%);
+            border: 2px solid #755b38;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        /* Pestañas superiores */
+        .tabs {
+            display: flex;
+            background: #24180f;
+            border-bottom: 1px solid #594327;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 13px 10px;
+            background: transparent;
+            border: none;
+            font-family: 'Lora', serif;
+            font-size: 16px;
+            color: #9c866b;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .tab-btn:first-child {
+            border-right: 1px solid #42311c;
+        }
+
+        .tab-btn.active {
+            color: #f2cf66;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.12) 0%, rgba(212, 175, 55, 0.02) 100%);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #9e7724, #f5d36c, #9e7724);
+        }
+
+        /* Cuerpo del formulario con borde dorado interior */
+        .form-body {
+            position: relative;
+            padding: 26px 28px 30px;
+            margin: 6px;
+            border: 1px solid #8c6d3b;
+        }
+
+        /* Filigranas decorativas en las esquinas interiores */
+        .filigree {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #c99e44;
+            pointer-events: none;
+        }
+        .filigree.tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .filigree.tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+        .filigree.bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+        .filigree.br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        /* Campos de entrada */
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-family: 'Lora', serif;
+            font-size: 16px;
+            color: #ebe0ce;
+            margin-bottom: 7px;
+            text-shadow: 0 1px 2px #000;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: #17100a;
+            border: 1px solid #785d37;
+            box-shadow: 
+                inset 0 2px 5px rgba(0, 0, 0, 0.85),
+                0 0 0 1px #2b1e12;
+            color: #e6d5b8;
+            font-family: 'Lora', serif;
+            font-size: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group input::placeholder {
+            color: #8f7c64;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #e0b64e;
+            box-shadow: 
+                inset 0 2px 5px rgba(0, 0, 0, 0.85),
+                0 0 8px rgba(224, 182, 78, 0.35);
+        }
+
+        /* Botón dorado ornamentado */
+        .btn-gold {
+            display: block;
+            width: 78%;
+            margin: 24px auto 0;
+            padding: 11px 16px;
+            background: linear-gradient(180deg, #d6ad45 0%, #9c7421 50%, #7d5914 100%);
+            border: 2px solid #f5da82;
+            outline: 2px solid #24170a;
+            border-radius: 4px;
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff8e6;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 3px rgba(26, 15, 4, 0.95);
+            box-shadow: 
+                0 5px 12px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(255, 250, 220, 0.65);
+            cursor: pointer;
+            transition: filter 0.2s, transform 0.1s;
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-gold:active {
+            transform: translateY(1px);
+        }
+
+        /* Mensaje de estado / validación */
+        .status-msg {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 13px;
+            min-height: 18px;
+            color: #e87a64;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="corner-title">Pais del Sol</div>
+
+    <div class="login-frame">
+        <div class="rivet tl"></div>
+        <div class="rivet tr"></div>
+        <div class="rivet bl"></div>
+        <div class="rivet br"></div>
+
+        <div class="wood-panel">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="tab-login" onclick="cambiarModo('login')">Entrar</button>
+                <button type="button" class="tab-btn" id="tab-register" onclick="cambiarModo('register')">Registrarse</button>
+            </div>
+
+            <div class="form-body">
+                <div class="filigree tl"></div>
+                <div class="filigree tr"></div>
+                <div class="filigree bl"></div>
+                <div class="filigree br"></div>
+
+                <form id="auth-form" onsubmit="enviarFormulario(event)">
+                    <div class="input-group">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" placeholder="Ej: SirArthur" required autocomplete="off">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn-gold" id="submit-btn">ENTRAR</button>
+                </form>
+
+                <div class="status-msg" id="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+let modoActual='login', busy=false;
+const el=id=>document.getElementById(id), prefix='pds.demo.account.';
+function cambiarModo(modo){if(busy)return;modoActual=modo;el('tab-login').classList.toggle('active',modo==='login');el('tab-register').classList.toggle('active',modo==='register');el('submit-btn').textContent=modo==='login'?'ENTRAR':'REGISTRARSE';el('status-msg').textContent='';}
+function status(message,ok=false){el('status-msg').style.color=ok?'#8fd460':'#e87a64';el('status-msg').textContent=message;}
+async function derive(password,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new Uint8Array(salt),iterations:600000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');}
+async function enviarFormulario(event){
+ event.preventDefault();if(busy)return;
+ const user=el('username').value.trim(),password=el('password').value,id=user.toLowerCase();
+ if(!/^[a-zA-Z0-9_-]{3,24}$/.test(user))return status('Usuario: 3 a 24 letras, números, guiones o _.');
+ if(password.length<8||password.length>128)return status('Usa una contraseña de prueba de 8 a 128 caracteres.');
+ busy=true;el('submit-btn').disabled=true;
+ try{
+  if(!crypto.subtle)throw new Error('Se necesita HTTPS.');
+  const key=prefix+id,stored=localStorage.getItem(key);
+  if(modoActual==='register'){
+   if(stored)return status('Ese usuario ya existe.');
+   const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))),hash=await derive(password,salt);
+   if(localStorage.getItem(key))return status('Ese usuario ya existe.');
+   localStorage.setItem(key,JSON.stringify({user,salt,hash}));
+  }else{
+   if(!stored)return status('Usuario o contraseña incorrectos.');
+   const account=JSON.parse(stored);
+   if(await derive(password,account.salt)!==account.hash)return status('Usuario o contraseña incorrectos.');
+  }
+  sessionStorage.setItem('pds.demo.session',id);
+  el('password').value='';status('Acceso correcto. Entrando al reino...',true);location.replace('./juego.html');
+ }catch(e){status('No se pudo completar el acceso. Comprueba HTTPS y el almacenamiento del navegador.');}
+ finally{busy=false;el('submit-btn').disabled=false;}
+}
+
+</script>
+</body>
+</html>
