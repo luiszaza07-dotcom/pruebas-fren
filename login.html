@@ -264,6 +264,11 @@ body.art-login .btn-gold{position:absolute;left:41.7%;top:65.9%;width:17.7%;heig
 body.art-login .status-msg{position:absolute;left:35.6%;top:75.7%;width:30%;margin:0;font-size:clamp(8px,min(.95vw,1.7vh),16px);background:#261b12;border-radius:3px}
 body.art-login .status-msg:empty{display:none}
 
+
+#reset-password{display:block;margin:8px auto 0;border:none;background:transparent;color:#f2cf66;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+body.art-login .input-group label[for="username"]{display:block;position:absolute;left:38%;top:34.9%;width:25%;height:5.1%;padding:0 .5%;margin:0;background:#302316;color:#ebe0ce;font-size:clamp(10px,min(2vw,3.6vh),32px)}
+body.art-login #reset-password{position:absolute;top:81.8%;left:35%;width:32%;margin:0;background:#24180f;padding:4px;font-size:clamp(9px,min(1.2vw,2vh),18px)}
+@media(max-width:600px) and (orientation:portrait){body.art-login{width:100vw;height:100vh;background:#2b3a1e url('./fondo.jpg') center/cover;overflow:auto}body.art-login::before{display:block}body.art-login .login-frame{position:relative;width:min(390px,94vw);background:#302316;padding:12px;border:2px solid #ac8540}body.art-login .tabs,body.art-login .input-group input,body.art-login .input-group label[for="username"],body.art-login .btn-gold,body.art-login .status-msg,body.art-login #reset-password{position:static;width:auto;height:auto;font-size:16px}body.art-login .form-body{padding:18px}body.art-login .input-group label{display:block}body.art-login .input-group input{width:100%;padding:10px}body.art-login .btn-gold{width:100%;padding:10px}body.art-login .tabs{display:flex}body.art-login .tab-btn{padding:12px}body.art-login #reset-password{margin:10px auto}}
 </style>
 </head>
 <body>
@@ -278,8 +283,8 @@ body.art-login .status-msg:empty{display:none}
 
         <div class="wood-panel">
             <div class="tabs">
-                <button type="button" class="tab-btn active" id="tab-login" onclick="cambiarModo('login')">Entrar</button>
-                <button type="button" class="tab-btn" id="tab-register" onclick="cambiarModo('register')">Registrarse</button>
+                <button type="button" class="tab-btn active" id="tab-login">Entrar</button>
+                <button type="button" class="tab-btn" id="tab-register">Registrarse</button>
             </div>
 
             <div class="form-body">
@@ -288,58 +293,26 @@ body.art-login .status-msg:empty{display:none}
                 <div class="filigree bl"></div>
                 <div class="filigree br"></div>
 
-                <form id="auth-form" onsubmit="enviarFormulario(event)">
+                <form id="auth-form" onsubmit="return false">
                     <div class="input-group">
-                        <label for="username">Usuario</label>
-                        <input type="text" id="username" placeholder="Ej: SirArthur" required autocomplete="off">
+                        <label for="username">Correo electrónico</label>
+                        <input type="email" id="username" placeholder="tu@correo.com" required autocomplete="email">
                     </div>
 
                     <div class="input-group">
                         <label for="password">Contraseña</label>
-                        <input type="password" id="password" placeholder="••••••••" required>
+                        <input type="password" autocomplete="current-password" id="password" placeholder="••••••••" required>
                     </div>
 
-                    <button type="submit" class="btn-gold" id="submit-btn">ENTRAR</button>
+                    <button type="submit" class="btn-gold" id="submit-btn" disabled>ENTRAR</button>
                 </form>
 
-                <div class="status-msg" id="status-msg"></div>
+                <div class="status-msg" id="status-msg" role="status" aria-live="polite"></div><button id="reset-password" type="button" disabled>¿Olvidaste tu contraseña?</button>
             </div>
         </div>
     </div>
 
-    <script>
-
-let modoActual='login', busy=false;
-const el=id=>document.getElementById(id), prefix='pds.demo.account.';
-function cambiarModo(modo){if(busy)return;modoActual=modo;el('tab-login').classList.toggle('active',modo==='login');el('tab-register').classList.toggle('active',modo==='register');el('submit-btn').textContent=modo==='login'?'ENTRAR':'REGISTRARSE';el('status-msg').textContent='';}
-function status(message,ok=false){el('status-msg').style.color=ok?'#8fd460':'#e87a64';el('status-msg').textContent=message;}
-async function derive(password,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new Uint8Array(salt),iterations:600000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');}
-async function enviarFormulario(event){
- event.preventDefault();if(busy)return;
- const user=el('username').value.trim(),password=el('password').value,id=user.toLowerCase();
- if(!/^[a-zA-Z0-9_-]{3,24}$/.test(user))return status('Usuario: 3 a 24 letras, números, guiones o _.');
- if(password.length<8||password.length>128)return status('Usa una contraseña de prueba de 8 a 128 caracteres.');
- busy=true;el('submit-btn').disabled=true;
- try{
-  if(!crypto.subtle)throw new Error('Se necesita HTTPS.');
-  const key=prefix+id,stored=localStorage.getItem(key);
-  if(modoActual==='register'){
-   if(stored)return status('Ese usuario ya existe.');
-   const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))),hash=await derive(password,salt);
-   if(localStorage.getItem(key))return status('Ese usuario ya existe.');
-   localStorage.setItem(key,JSON.stringify({user,salt,hash}));
-  }else{
-   if(!stored)return status('Usuario o contraseña incorrectos.');
-   const account=JSON.parse(stored);
-   if(await derive(password,account.salt)!==account.hash)return status('Usuario o contraseña incorrectos.');
-  }
-  sessionStorage.setItem('pds.demo.session',id);
-  el('password').value='';status('Acceso correcto. Entrando al reino...',true);location.replace('./juego.html');
- }catch(e){status('No se pudo completar el acceso. Comprueba HTTPS y el almacenamiento del navegador.');}
- finally{busy=false;el('submit-btn').disabled=false;}
-}
-
-</script>
+    <script type="module" src="./login-firebase.js"></script>
 <script>const loginArt=new Image();loginArt.onload=()=>document.body.classList.add('art-login');loginArt.onerror=()=>{};loginArt.src='./fondo.jpg';</script>
 </body>
 </html>
