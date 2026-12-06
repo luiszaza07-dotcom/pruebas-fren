@@ -395,7 +395,38 @@ if(kind==='guard'){
  return;
 }
 const facing=action==='idle'?0:dir;let art=appearance==='villager'?artTexture(visualAction,f,facing):appearance==='woman'?womanArtTexture(action==='work'&&!u.chopping?'build':action,f,facing):null;u.sprite.material.map=art||spriteTexture(appearance,facing,f,variant,action);if(kind==='villager'){const size=art&&appearance==='villager'?1.26:1;u.sprite.scale.set((art?1.6:.92)*size,(art?1.75:1.15)*size,1);u.sprite.center.set(.5,art?8/280:.1);u.sprite.position.y=.025;}}})}
-function frame(){requestAnimationFrame(frame);fpsFrames++;let nowF=performance.now();if(nowF-fpsStart>=1000){let el=$('fps');if(el)el.textContent=Math.round(fpsFrames*1000/(nowF-fpsStart))+' FPS';fpsFrames=0;fpsStart=nowF;}let w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight;if(canvas.clientWidth!==w||canvas.clientHeight!==h||camera.aspect!==w/h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}camera.position.set(target.x+Math.sin(angle)*dist*Math.cos(pitch),dist*Math.sin(pitch),target.z+Math.cos(angle)*dist*Math.cos(pitch));camera.lookAt(target);sun.position.set(target.x-20,45,target.z-25);sun.target.position.copy(target);sun.intensity=state.day%4===0?.45:2.3;for(let g of structures.children)if(g.userData.blades&&!state.paused)g.userData.blades.rotation.z+=.012;waterMesh.material.opacity=.82+.05*Math.sin(performance.now()/900);if(performance.now()-lastEnvironment>500){refreshForest();refreshDeposits();lastEnvironment=performance.now()}moveVillagers();syncArtForest();renderGuards();rivalOrders();renderRivals();updateSprites();animateCombatLabels();refreshUnit();refreshGroup();animateDestination();animateDeliveries();updateLighting();updateWeather();fitGardenSprites();renderer.render(scene,camera)}
+
+let selectionVisual=null, selectionLabel=null;
+function refreshBuildingSelectionVisual(){
+ const b=state.focus, active=b&&!state.selected&&!landMode&&!unitSelection&&state.buildings.includes(b);
+ if(!selectionVisual){
+  selectionVisual=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xffd66b,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  // Four narrow strips leave the central footprint transparent.
+  selectionVisual.geometry.dispose();
+  const group=new T.Group(), material=selectionVisual.material;
+  for(let i=0;i<4;i++){const strip=new T.Mesh(new T.PlaneGeometry(1,1),material);strip.rotation.x=-Math.PI/2;group.add(strip);}
+  selectionVisual=group;scene.add(group);
+  selectionLabel=document.createElement('div');
+  Object.assign(selectionLabel.style,{position:'fixed',pointerEvents:'none',zIndex:'12',transform:'translate(-50%,-100%)',background:'#302515',color:'#ffe4a0',border:'1px solid #c99b49',borderRadius:'5px',padding:'4px 9px',font:'bold 12px Georgia, serif',whiteSpace:'nowrap',boxShadow:'0 2px 5px #0008'});
+  document.body.append(selectionLabel);
+ }
+ selectionVisual.visible=!!active;selectionLabel.hidden=!active;
+ if(!active)return;
+ const [w,d]=buildingSize(b),base=Math.max(...cells(b).map(p=>elevation(p.x+.5,p.y+.5)))+.045,t=.075;
+ selectionVisual.position.set(b.x,base,b.y);
+ const strips=selectionVisual.children;
+ for(let i=0;i<4;i++){let q=strips[i];if(i<2){q.scale.set(w,t,1);q.position.set(w/2,0,i===0?t/2:d-t/2);}else{q.scale.set(t,d,1);q.position.set(i===2?t/2:w-t/2,0,d/2);}}
+ const root=structures.children[state.buildings.indexOf(b)];
+ const p=new T.Vector3(b.x+w/2,base+Math.max(1.1,w*.7),b.y+d/2);
+ if(root){const bounds=new T.Box3().setFromObject(root);if(Number.isFinite(bounds.max.y))p.y=Math.max(p.y,bounds.max.y+.25);}
+ p.project(camera);const rect=canvas.getBoundingClientRect();
+ selectionLabel.hidden=p.z<-1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;
+ const label=defs[b.type].name+' · Nivel '+(b.level||1);
+ if(selectionLabel.textContent!==label)selectionLabel.textContent=label;
+ selectionLabel.style.left=rect.left+(p.x+1)*rect.width/2+'px';selectionLabel.style.top=rect.top+(1-p.y)*rect.height/2+'px';
+}
+
+function frame(){requestAnimationFrame(frame);fpsFrames++;let nowF=performance.now();if(nowF-fpsStart>=1000){let el=$('fps');if(el)el.textContent=Math.round(fpsFrames*1000/(nowF-fpsStart))+' FPS';fpsFrames=0;fpsStart=nowF;}let w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight;if(canvas.clientWidth!==w||canvas.clientHeight!==h||camera.aspect!==w/h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}camera.position.set(target.x+Math.sin(angle)*dist*Math.cos(pitch),dist*Math.sin(pitch),target.z+Math.cos(angle)*dist*Math.cos(pitch));camera.lookAt(target);sun.position.set(target.x-20,45,target.z-25);sun.target.position.copy(target);sun.intensity=state.day%4===0?.45:2.3;for(let g of structures.children)if(g.userData.blades&&!state.paused)g.userData.blades.rotation.z+=.012;waterMesh.material.opacity=.82+.05*Math.sin(performance.now()/900);if(performance.now()-lastEnvironment>500){refreshForest();refreshDeposits();lastEnvironment=performance.now()}moveVillagers();syncArtForest();renderGuards();rivalOrders();renderRivals();updateSprites();animateCombatLabels();refreshUnit();refreshGroup();animateDestination();animateDeliveries();updateLighting();updateWeather();fitGardenSprites();refreshBuildingSelectionVisual();renderer.render(scene,camera)}
 function occupied(x,y){return state.buildings.some(b=>contains(b,x,y))||(state.roads||[]).some(r=>r.x===x&&r.y===y)}
 function screenToTile(cx,cy){let r=canvas.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2),camera);let p=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,1,0),0);if(!ray.ray.intersectPlane(plane,p))return {x:-1,y:-1};for(let i=0;i<5;i++){plane.constant=-elevation(p.x,p.z);if(!ray.ray.intersectPlane(plane,p))break}return {x:Math.floor(p.x),y:Math.floor(p.z)}}
 function place(x,y){
@@ -568,7 +599,7 @@ function pickUnit(e){let rect=canvas.getBoundingClientRect(),ray=new T.Raycaster
  let {x,y}=screenToTile(e.clientX,e.clientY);
  if(!relocating&&!landMode&&!state.selected&&selectedGuards().length>1){if(x>=0&&y>=0&&x<100&&y<100&&terrain(x,y)==='grass'&&!occupied(x,y)){moveGuardGroup(x,y);update();}else toast('Selecciona terreno libre');return;}
  if(relocating){let b=relocating;if(!valid({...b,x,y,...(b.type==='garden'?{gardenSize:3}:{})}))return toast('Ubicación no disponible');let ox=b.x,oy=b.y;b.x=x;b.y=y;if(b.type==='garden')b.gardenSize=3;for(let o of state.orders||[])if(o?.kind==='work'&&o.x===ox&&o.y===oy){o.x=x;o.y=y}state.hauls=[];relocating=null;state.selected=null;state.focus=b;update();toast('Edificio trasladado');return}if(unitSelection?.kind==='guard'&&!relocating&&!landMode&&!state.selected)guardMove=unitSelection.i+1;if(guardMove){if(x>=0&&x<100&&y>=0&&y<100&&terrain(x,y)==='grass'&&!occupied(x,y)){let u=state.guards[guardMove-1];if(u){delete u.rivalTarget;u.destination=[x+.5,y+.5];markDestination(x,y)}guardMove=0;update()}else toast('Selecciona terreno libre transitable');return}if(landMode){if(x>=0&&y>=0&&x<100&&y<100){chosenLand=parcel(x,y);refreshLand()}return}if(state.selected){place(x,y);return}let rect=canvas.getBoundingClientRect(),pick=new T.Raycaster();pick.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);let hit=pick.intersectObjects(structures.children,true)[0];if(hit){let root=hit.object;while(root.parent&&root.parent!==structures)root=root.parent;let barracks=state.buildings.find(b=>b.type==='barracks'&&b.x===root.position.x&&b.y===root.position.z);if(barracks){state.focus=barracks;openRecruit(barracks);return}}if(commandClick(e,x,y))return;hideUnit();
- let b=[...state.buildings,...state.roads].find(v=>contains(v,x,y));
+ let b=null;if(hit){let root=hit.object;while(root.parent&&root.parent!==structures)root=root.parent;b=[...state.buildings,...state.roads].find(v=>v.x===root.position.x&&v.y===root.position.z);}b=b||[...state.buildings,...state.roads].find(v=>contains(v,x,y));
  if(b){state.focus=b;let lv=b.level||1;$('details').innerHTML='<strong>'+defs[b.type].emoji+' '+defs[b.type].name+'</strong><br>'+defs[b.type].desc+'<br>Superficie: '+buildingSize(b).join(' × ')+'<br>Nivel: '+lv+'/3<br>Ubicación: '+(x+1)+', '+(y+1);$('upgradeInfo').textContent=lv>=3?'Este edificio ya alcanzó el nivel máximo.':'Mejora disponible: '+(lv===1?'🪵 25 · 🪨 20':'🪵 45 · 🪨 35')+'. Aumenta producción o capacidad residencial cuando corresponda.';draw();inspect();if(b.type==='barracks')openRecruit(b)}
  else{$('details').innerHTML='Terreno libre<br>Selecciona un edificio para construir aquí.';state.focus=null;$('upgradeInfo').textContent='Selecciona un edificio.';draw();inspect()}
 });
