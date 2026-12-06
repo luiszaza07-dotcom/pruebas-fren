@@ -269,6 +269,10 @@ body.art-login .status-msg:empty{display:none}
 body.art-login .input-group label[for="username"]{display:block;position:absolute;left:38%;top:34.9%;width:25%;height:5.1%;padding:0 .5%;margin:0;background:#302316;color:#ebe0ce;font-size:clamp(10px,min(2vw,3.6vh),32px)}
 body.art-login #reset-password{position:absolute;top:81.8%;left:35%;width:32%;margin:0;background:#24180f;padding:4px;font-size:clamp(9px,min(1.2vw,2vh),18px)}
 @media(max-width:600px) and (orientation:portrait){body.art-login{width:100vw;height:100vh;background:#2b3a1e url('./fondo.jpg') center/cover;overflow:auto}body.art-login::before{display:block}body.art-login .login-frame{position:relative;width:min(390px,94vw);background:#302316;padding:12px;border:2px solid #ac8540}body.art-login .tabs,body.art-login .input-group input,body.art-login .input-group label[for="username"],body.art-login .btn-gold,body.art-login .status-msg,body.art-login #reset-password{position:static;width:auto;height:auto;font-size:16px}body.art-login .form-body{padding:18px}body.art-login .input-group label{display:block}body.art-login .input-group input{width:100%;padding:10px}body.art-login .btn-gold{width:100%;padding:10px}body.art-login .tabs{display:flex}body.art-login .tab-btn{padding:12px}body.art-login #reset-password{margin:10px auto}}
+
+#demo-entry{display:block;margin:12px auto 0;padding:7px 12px;color:#ffe4a0;background:#332619;border:1px solid #aa8648;border-radius:4px;font:inherit;font-size:13px;cursor:pointer}
+body.art-login #demo-entry{position:absolute;top:87.5%;left:35%;width:32%;margin:0;padding:4px;font-size:clamp(9px,min(1.2vw,2vh),18px)}
+@media(max-width:600px) and (orientation:portrait){body.art-login #demo-entry{position:static;width:100%;margin:10px auto 0;font-size:14px}}
 </style>
 </head>
 <body>
@@ -307,12 +311,21 @@ body.art-login #reset-password{position:absolute;top:81.8%;left:35%;width:32%;ma
                     <button type="submit" class="btn-gold" id="submit-btn" disabled>ENTRAR</button>
                 </form>
 
-                <div class="status-msg" id="status-msg" role="status" aria-live="polite"></div><button id="reset-password" type="button" disabled>¿Olvidaste tu contraseña?</button>
+                <div class="status-msg" id="status-msg" role="status" aria-live="polite"></div><button id="reset-password" type="button" disabled>¿Olvidaste tu contraseña?</button><button id="demo-entry" type="button">Entrar como invitado de prueba</button>
             </div>
         </div>
     </div>
 
-    <script type="module" src="./login-firebase.js"></script>
+    <script type="module" src="./login-firebase.js?v=77"></script>
 <script>const loginArt=new Image();loginArt.onload=()=>document.body.classList.add('art-login');loginArt.onerror=()=>{};loginArt.src='./fondo.jpg';</script>
+<script>
+document.getElementById('demo-entry').addEventListener('click',()=>{
+ const value=prompt('Introduce un número de prueba (no es una contraseña).','1');
+ if(value===null)return;
+ const code=value.trim();
+ if(!/^[0-9]{1,32}$/.test(code)){alert('Introduce de 1 a 32 dígitos.');return;}
+ location.href='./demo.html?numero='+encodeURIComponent(code);
+});
+</script>
 </body>
 </html>

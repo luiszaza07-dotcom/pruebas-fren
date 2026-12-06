@@ -1,4 +1,5 @@
 (()=>{
+if(location.pathname.endsWith('/demo.html')&&!window.PDS_AUTH_UID)return;
 const PDS_SAVE_KEY=window.PDS_AUTH_UID?'paisDelSolSpriteTest1:'+window.PDS_AUTH_UID:'paisDelSolSpriteTest1';
 const canvas=document.getElementById('world');if(!window.THREE){canvas.parentElement.innerHTML='No se pudo cargar el motor 3D. Comprueba tu conexión a Internet y vuelve a abrir el archivo.';return;}
 const COLS=100,ROWS=100,TW=48,TH=24,OX=2450,OY=100;
