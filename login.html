@@ -247,7 +247,24 @@
             min-height: 18px;
             color: #e87a64;
         }
-    </style>
+    
+/* Use the full illustrated login artwork with aligned functional controls. */
+body.art-login {position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,179.48718vh);height:min(100vh,55.71429vw);background:url('./fondo.jpg') center/100% 100% no-repeat;overflow:visible}
+html:has(body.art-login){background:#172013}
+body.art-login::before,body.art-login .corner-title,body.art-login .rivet,body.art-login .filigree,body.art-login .input-group label{display:none}
+body.art-login .login-frame,body.art-login .wood-panel,body.art-login .form-body{position:static;background:none;border:0;padding:0;margin:0;box-shadow:none;overflow:visible;width:auto}
+body.art-login .tabs{position:absolute;left:35.45%;top:20.8%;width:30.5%;height:8.6%;background:none;border:0}
+body.art-login .tab-btn{padding:0;font-size:clamp(10px, min(2vw,3.6vh),32px);background:linear-gradient(#49351e,#30200f);color:#c5a577;border:0}
+body.art-login .tab-btn.active{background:linear-gradient(#68491c,#49300f);color:#ffe4a0}
+body.art-login .tab-btn.active::after{height:4%}
+body.art-login .input-group input{position:absolute;left:38.3%;width:24.4%;height:5.6%;padding:0 1%;font-size:clamp(10px,min(2vw,3.6vh),32px);background:#211609;border:0;box-shadow:none;color:#f0d9ad}
+body.art-login #username{top:40.3%}
+body.art-login #password{top:54.2%}
+body.art-login .btn-gold{position:absolute;left:41.7%;top:65.9%;width:17.7%;height:7.6%;margin:0;padding:0;outline:0;border:0;box-shadow:none;background:linear-gradient(#c99429,#8e5911);font-size:clamp(10px,min(2.3vw,4.1vh),38px);letter-spacing:0}
+body.art-login .status-msg{position:absolute;left:35.6%;top:75.7%;width:30%;margin:0;font-size:clamp(8px,min(.95vw,1.7vh),16px);background:#261b12;border-radius:3px}
+body.art-login .status-msg:empty{display:none}
+
+</style>
 </head>
 <body>
 
@@ -323,5 +340,6 @@ async function enviarFormulario(event){
 }
 
 </script>
+<script>const loginArt=new Image();loginArt.onload=()=>document.body.classList.add('art-login');loginArt.onerror=()=>{};loginArt.src='./fondo.jpg';</script>
 </body>
 </html>
