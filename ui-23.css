@@ -15,3 +15,49 @@ header{background:linear-gradient(180deg,#30271bfa,#1b211bef);border-bottom:2px 
 header{background:linear-gradient(110deg,#171e19f5,#2e3326f5);border-bottom:1px solid #b59a62;gap:8px}header h1{font-size:19px;letter-spacing:1.4px}.resources{gap:5px}.res{background:#111a16b8;border-color:#665c43;box-shadow:inset 0 1px #ffffff12}.gamebar{background:#19211aef;border:1px solid #8c7952;box-shadow:0 6px 24px #0006;border-radius:12px}.gamebar button{transition:background .15s,box-shadow .15s}.gamebar button:hover,.catalogTab:hover{box-shadow:inset 0 0 0 1px #e0c28a;background:#65543a}.side{background:linear-gradient(145deg,#242e25fa,#171f1afa);scrollbar-width:thin;scrollbar-color:#8b7953 #202820}.build:hover{border-color:#d9bc81;background:#424c36}.footprint{background:radial-gradient(ellipse at 50% 70%,#718353,#29372b)}button:focus-visible{outline:2px solid #e4c582;outline-offset:2px}
 
 #speed{background:#28372c;color:#f5e4bc;border:1px solid #9c865a;padding:8px;border-radius:6px}.side{width:min(410px,94vw)}.catalogCosts span{font-variant-numeric:tabular-nums}.build{transition:background .15s,border-color .15s}.gamebar{backdrop-filter:blur(8px)}#overview{border-color:#a88e58;color:#f0d9a0}.catalogTabs{position:sticky;top:0;background:#202820;padding:5px;z-index:2}
+/* 32.9 — Royal HUD. Scoped to the new layout. */
+body.royalHUD{--gold:#e0bc72;--text:#f4e5c5;--muted:#cdbb96;--panel:#302319;font-family:Georgia,serif}
+.royalHUD header,.royalHUD #constructionDock,.royalHUD #royalMap,.royalHUD .side,.royalHUD #unitPanel,.royalHUD #buildingPanel,.royalHUD #recruitDialog{background:repeating-linear-gradient(2deg,#ffffff03 0 1px,transparent 1px 5px),linear-gradient(145deg,#49301d,#21170f 80%);color:#f4e5c5;border:3px double #c6a05c;box-shadow:0 4px 18px #0009,inset 0 0 0 2px #382719;border-radius:7px}
+.royalHUD header{top:0;left:0;right:0;border-radius:0;min-height:65px;padding:5px 10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.royalHUD header>div:first-child{background:linear-gradient(120deg,#792b20,#451710);border:2px solid #c6a05c;padding:7px 13px;border-radius:3px;text-shadow:0 2px #30180e}
+.royalHUD header h1{color:#f5d38b;font-size:clamp(15px,1.7vw,24px);letter-spacing:1px}
+.royalHUD .resources{flex:1;display:flex;justify-content:center;gap:4px;width:auto}
+.royalHUD .res{background:linear-gradient(#3f2e1c,#221a12);border:1px solid #927044;border-radius:3px;padding:5px 9px;display:grid;grid-template-columns:auto auto;gap:2px 5px;align-items:center;font-size:11px}
+.royalHUD .res b{color:#f8e5b8;font-size:17px;margin:0;font-variant-numeric:tabular-nums}
+.royalHUD #buildStatus,.royalHUD #fps{font:10px system-ui;color:#d5bf94}
+.royalHUD button,.royalHUD select{font-family:Georgia,serif;color:#f6e7c6;border:1px solid #ad8647;background:linear-gradient(#65482d,#332216);border-radius:4px;box-shadow:inset 0 1px #f5d9a233}
+.royalHUD button:hover{background:linear-gradient(#826138,#48311c);filter:none}
+.royalHUD button:disabled{opacity:.5;cursor:not-allowed}
+.royalHUD .gamebar{position:fixed;top:var(--royalTop,76px);right:8px;left:auto;bottom:auto;min-height:0;width:auto;max-width:calc(100vw - 100px);padding:5px 8px;background:#2b2118f2;border:2px double #c6a05c;border-radius:4px;z-index:6;box-shadow:0 3px 9px #0008;gap:6px}
+.royalHUD .gamebar .hudnav{position:fixed;left:8px;top:var(--royalTop,76px);bottom:auto;right:auto;transform:none;display:flex;flex-direction:column;align-items:stretch;width:84px;max-width:84px;max-height:calc(100dvh - var(--royalTop,76px) - 20px);overflow:auto;padding:4px;background:linear-gradient(#74291e,#391b16);border:3px double #c6a05c;border-radius:5px;gap:4px;scrollbar-width:thin}
+.royalHUD .gamebar .hudnav button{font-size:11px;white-space:normal;line-height:1.15;min-height:37px;padding:5px 3px}
+.royalHUD .gamebar .hudnav button[data-royal-icon]::before{content:attr(data-royal-icon);display:block;font-size:21px;line-height:1.15;margin-bottom:2px}
+.royalHUD .side{top:calc(var(--royalTop,76px) + 50px);right:8px;bottom:12px;width:min(340px,calc(100vw - 110px));z-index:15;overflow:auto}
+.royalHUD .side h3{color:#e1ba70;border-color:#946b3c}
+.royalHUD .info,.royalHUD .log{background:#211910;color:#e4d2aa;border-color:#907044}
+.royalHUD #constructionDock{position:fixed;left:102px;right:184px;bottom:8px;z-index:8;padding:7px;max-height:35vh;overflow:auto}
+.royalHUD #constructionDock[hidden],.royalHUD #royalMap[hidden]{display:none!important}
+.royalHUD .dockTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#edca81;font-weight:bold}
+.royalHUD #catalogTabs{position:static;display:flex;flex-wrap:wrap;gap:5px;background:none;padding:4px 0;margin:0}
+.royalHUD .catalogTab{flex:1;padding:7px 5px;font-size:12px}
+.royalHUD .catalogTab[aria-pressed=true]{background:linear-gradient(#5e7938,#34441f);border-color:#d2c66e;color:#fff5cb}
+.royalHUD #buildings{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:3px 1px}
+.royalHUD #buildings .build{flex:0 0 125px;min-height:94px;background:linear-gradient(#eeddb5,#c8a774);color:#392617;border:2px solid #aa8148;padding:5px;text-align:center;gap:3px;box-shadow:inset 0 0 0 1px #f6e5b6}
+.royalHUD #buildings .build.active{border-color:#b6e36b;box-shadow:0 0 6px #b6e36b}
+.royalHUD #buildings .footprint{height:54px;background:radial-gradient(ellipse,#d6c497,#b99b67);border:0}
+.royalHUD #buildings .dimensions{color:#594326}
+.royalHUD .catalogCosts{justify-content:center}
+.royalHUD .catalogCosts span{background:#5b4129;color:#fff0ce}
+.royalHUD #royalMap{position:fixed;right:8px;bottom:8px;width:168px;padding:5px;z-index:7}
+.royalHUD #royalMap canvas{width:100%!important;height:auto!important;aspect-ratio:1;max-width:100%;background:#566d3a;touch-action:none;cursor:crosshair}
+.royalHUD .mapTitle{display:flex;justify-content:space-between;align-items:center;color:#edca81;font-size:12px;padding-bottom:4px}
+.royalHUD .mapTitle button{padding:3px 6px}
+.royalHUD #unitPanel,.royalHUD #buildingPanel,.royalHUD #recruitDialog{left:auto;right:8px;top:calc(var(--royalTop,76px) + 50px);bottom:auto;transform:none;width:min(310px,calc(100vw - 110px));max-height:calc(100dvh - var(--royalTop,76px) - 244px);overflow:auto;flex-wrap:wrap;padding:12px;gap:8px;z-index:12}
+.royalHUD #unitPanel small,.royalHUD #buildingPanel small,.royalHUD #recruitDialog small{color:#d8c39d}
+.royalHUD #bpIcon,.royalHUD #unitPortrait{background:#c6aa75;border:2px solid #b18748;border-radius:4px;padding:3px;color:#382618}
+.royalHUD #bpName,.royalHUD #unitName{color:#f3d490;font-size:18px}
+.royalHUD #bpActions{display:grid;grid-template-columns:1fr;gap:5px}
+.royalHUD #bpActions button,.royalHUD #unitPanel button{background:linear-gradient(#61482e,#35251a);color:#f4e5c5;border-color:#b58b4d}
+.royalHUD #spriteModeLabel{position:fixed;left:104px;top:var(--royalTop,76px);z-index:10;background:#312219;color:#e5cf9d;font:11px system-ui;border:1px solid #b48b4a;padding:4px 6px;border-radius:4px}
+.royalHUD .toast{bottom:calc(var(--royalDockHeight,0px) + 18px);z-index:25}
+@media(max-width:850px){.royalHUD header{justify-content:center}.royalHUD .res{padding:3px;font-size:10px}.royalHUD .res b{font-size:13px}.royalHUD .gamebar .hudnav{width:59px;max-width:59px}.royalHUD .gamebar .hudnav button{font-size:10px}.royalHUD #constructionDock{left:74px;right:8px;max-height:30vh}.royalHUD #royalMap{width:100px;bottom:calc(var(--royalDockHeight,0px) + 12px)}.royalHUD #spriteModeLabel{left:74px}.royalHUD #unitPanel,.royalHUD #buildingPanel,.royalHUD #recruitDialog{width:min(260px,calc(100vw - 78px));max-height:45vh}.royalHUD #buildings .build{flex-basis:100px}.royalHUD .side{width:min(300px,calc(100vw - 78px))}}
