@@ -156,12 +156,12 @@ gardenArtImage.onload=()=>{
  }catch(err){console.warn('No se pudo preparar el sprite de jardín',err);}
 };
 gardenArtImage.onerror=()=>console.warn('No se pudo cargar la imagen original del jardín');
-gardenArtImage.src='./Gemini_Generated_Image_7kj1xu7kj1xu7kj1.jpg';
+gardenArtImage.src='./Gemini_Generated_Image_7kj1xu7kj1xu7kj1.jpg?v=82';
 function gardenSprite(g,x,z){
  const sprite=new T.Sprite(new T.SpriteMaterial({map:gardenArtTexture,transparent:true,alphaTest:.42,depthWrite:true,toneMapped:false}));
  // Artwork base: left/right edges at 5%/95%, front stone tip at 87.5%.
  // Anchor the visible base in front of the terrain instead of cutting it at the old pivot.
- sprite.center.set(.5,.105);sprite.position.set(x,.04,z);
+ sprite.center.set(.5,.105);sprite.position.set(x,.04,z);sprite.material.depthWrite=false;
  g.add(sprite);g.userData.gardenArt=true;g.userData.gardenSprite=sprite;
  g.userData.gardenFootprint=[x*2,z*2];
  return g;
@@ -192,7 +192,7 @@ function fitGardenSprites(){
    }
   }
   if(!Number.isFinite(scale)||scale<=0){sprite.visible=false;continue}
-  scale*=.90;
+  scale*=.96;
   sprite.visible=true;sprite.scale.set(scale,scale,1);
   const anchor=new T.Vector3(cx,cy-.280*scale*sy,Math.max(-.9999,pts[nearest].z-.00001)).unproject(camera);
   sprite.position.copy(anchor.sub(g.position));
@@ -316,7 +316,7 @@ function loadWomanSheet(path,rows){
  const img=new Image();
  img.onload=()=>{if(img.naturalWidth<1376||img.naturalHeight<768){console.warn('Hoja de aldeana demasiado pequeña',path);return;}womanSheets[rows]=img;};
  img.onerror=()=>console.warn('No se pudo cargar la hoja de aldeana',path);
- img.src=encodeURI('./'+path);
+ img.src=encodeURI('./'+path)+'?v=82';
 }
 // Verified original sheets: 2 x 6 and 4 x 6 poses; do not infer their layout from clothing colors.
 loadWomanSheet('Gemini_Generated_Image_5s0kfo5s0kfo5s0k.jpg',2);
@@ -331,7 +331,7 @@ function womanPose(rows,row,col){
  const q=cv.getContext('2d',{willReadFrequently:true});q.drawImage(img,x0,y0,w,h,0,0,w,h);
  const im=q.getImageData(0,0,w,h),p=im.data,mask=new Uint8Array(n),seen=new Uint8Array(n),queue=new Int32Array(n);
  // Remove only light neutral checkerboard connected to the exterior, never cut pale clothing indiscriminately.
- for(let j=0;j<n;j++){let i=j*4,lo=Math.min(p[i],p[i+1],p[i+2]),hi=Math.max(p[i],p[i+1],p[i+2]);mask[j]=p[i+3]<32||(lo>=128&&hi-lo<=24)?1:0;}
+ for(let j=0;j<n;j++){let i=j*4,lo=Math.min(p[i],p[i+1],p[i+2]),hi=Math.max(p[i],p[i+1],p[i+2]);mask[j]=p[i+3]<32||(lo>=85&&hi-lo<=28)?1:0;}
  let head=0,tail=0;
  function bg(j){if(mask[j]&&!seen[j]){seen[j]=1;queue[tail++]=j;}}
  for(let x=0;x<w;x++){bg(x);bg((h-1)*w+x)}
@@ -390,7 +390,7 @@ function womanArtTexture(action,f,dir){
  }
  const pose=poses[Math.floor(phase*poses.length)%poses.length],key=pose.join(':')+':'+flip;
  if(womanTextures.has(key))return womanTextures.get(key);
- let cv=womanPose(...pose);if(!cv)return null;
+ let cv=womanPose(...pose);if(!cv)cv=womanPose(2,0,dir>=3&&dir<=5?5:0);if(!cv)return null;
  if(flip){let mirror=document.createElement('canvas');mirror.width=cv.width;mirror.height=cv.height;let a=mirror.getContext('2d');a.translate(cv.width,0);a.scale(-1,1);a.drawImage(cv,0,0);cv=mirror;}
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;womanTextures.set(key,tex);return tex;
 }
@@ -417,7 +417,7 @@ if(kind==='guard'){
  u.sprite.material.map=art||spriteTexture(appearance,visualAction==='idle'?0:dir,f,variant,action);
  return;
 }
-const facing=action==='idle'?0:dir;let art=appearance==='villager'?artTexture(visualAction,f,facing):appearance==='woman'?womanArtTexture(action==='work'&&!u.chopping?'build':action,f,facing):null;u.sprite.material.map=art||spriteTexture(appearance,facing,f,variant,action);if(kind==='villager'){const size=art&&appearance==='villager'?1.26:1;u.sprite.scale.set((art?1.6:.92)*size,(art?1.75:1.15)*size,1);u.sprite.center.set(.5,art?8/280:.1);u.sprite.position.y=.025;}}})}
+const facing=action==='idle'?0:dir;let art=appearance==='villager'?artTexture(visualAction,f,facing):appearance==='woman'?womanArtTexture(action==='work'&&!u.chopping?'build':action,f,facing):null;u.sprite.material.map=art||spriteTexture(appearance,facing,f,variant,action);if(kind==='villager'){const size=art?1.26:1;u.sprite.scale.set((art?1.6:.92)*size,(art?1.75:1.15)*size,1);u.sprite.center.set(.5,art?8/280:.1);u.sprite.position.y=.025;}}})}
 
 let selectionVisual=null, selectionLabel=null;
 function refreshBuildingSelectionVisual(){
