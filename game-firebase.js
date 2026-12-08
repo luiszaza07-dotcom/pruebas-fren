@@ -5,7 +5,7 @@ onAuthStateChanged(auth,async user=>{
  if(!user||!user.emailVerified){location.replace('./login.html');return;}
  if(started){if(window.PDS_AUTH_UID!==user.uid)location.reload();return;}
  started=true;window.PDS_AUTH_UID=user.uid;
- const script=document.createElement('script');script.src='./game-3296.js?v=80';
+ const script=document.createElement('script');script.src='./game-3297.js?v=81';
  script.onload=()=>{document.documentElement.classList.remove('auth-pending');gate.hidden=true;};
  script.onerror=()=>{gate.textContent='No se pudo cargar el juego. Recarga la página.';};
  document.body.append(script);
