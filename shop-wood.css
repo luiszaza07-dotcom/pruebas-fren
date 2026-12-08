@@ -37,3 +37,9 @@ body.pds-unified-shop #pds-shop .pds-launch{display:none!important}
 #pds-shop .pds-note{margin:5px 0;min-height:15px}
 @media(max-width:650px){#pds-shop .pds-items{grid-template-columns:repeat(2,minmax(0,1fr))}#pds-shop dialog{max-height:calc(100dvh - 20px)}}
 @media(max-height:500px){#pds-shop .pds-top{padding:3px}#pds-shop .pds-top h2{font-size:20px}#pds-shop .pds-wallet{padding:4px}#pds-shop .pds-tabs button{padding:5px 2px}}
+
+/* Fixed thumbnail box: keep large building sprites inside their own grid cell. */
+#pds-shop .pds-card{overflow:hidden;min-width:0}
+#pds-shop .pds-art{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 76px;width:100%;min-width:0;min-height:0;padding:4px;overflow:hidden}
+#pds-shop .pds-art>img,#pds-shop .pds-art>svg{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;flex:0 1 auto}
+#pds-shop .pds-card[data-item="castle"] .pds-art>img{object-fit:contain;object-position:center;image-rendering:auto}
