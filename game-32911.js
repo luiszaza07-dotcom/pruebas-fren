@@ -164,46 +164,57 @@ afterVillagePaint(()=>{gardenArtImage.src='./Gemini_Generated_Image_7kj1xu7kj1xu
    and all gameplay state are still owned by the original castle definition. */
 const castleViews=Array(4).fill(null);
 let castleArtTexture=null,castleArtURL='',castleArtPixels=null,castleArtAspect=1;
-function prepareCastleView(castleArtImage,index){
- try{
-  const ratio=Math.min(1,1024/Math.max(castleArtImage.naturalWidth,castleArtImage.naturalHeight));
-  const cv=document.createElement('canvas');
-  cv.width=Math.max(1,Math.round(castleArtImage.naturalWidth*ratio));
-  cv.height=Math.max(1,Math.round(castleArtImage.naturalHeight*ratio));
-  const ctx=cv.getContext('2d',{willReadFrequently:true});
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(castleArtImage,0,0,cv.width,cv.height);
-  const w=cv.width,h=cv.height,im=ctx.getImageData(0,0,w,h),p=im.data;
-  // Preserve supplied alpha. For an opaque white/light checkerboard image,
-  // remove only neutral border-connected pixels, never interior stone/roof details.
-  let transparent=0,neutralEdge=0,edgeCount=0;
-  const neutral=i=>Math.min(p[i],p[i+1],p[i+2])>=155&&Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])<=15;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<32)transparent++;if(x===0||x===w-1||y===0||y===h-1){edgeCount++;if(neutral(k))neutralEdge++;}}
-  if(transparent<w*h*.005&&neutralEdge/Math.max(1,edgeCount)>.86){
-   const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
-   function visit(x,y){if(x<0||x>=w||y<0||y>=h)return;const k=y*w+x;if(seen[k])return;seen[k]=1;if(neutral(k*4))queue[tail++]=k;}
-   for(let x=0;x<w;x++){visit(x,0);visit(x,h-1);}for(let y=0;y<h;y++){visit(0,y);visit(w-1,y);}
-   while(head<tail){const k=queue[head++],x=k%w,y=Math.floor(k/w);visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1);}
-   // Keep the original if a neutral image would be almost entirely erased.
-   if(tail<w*h*.9){for(let i=0;i<tail;i++)p[queue[i]*4+3]=0;ctx.putImageData(im,0,0);}
-  }
-  let left=w,top=h,right=-1,bottom=-1;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>32){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
-  if(right<=left||bottom<=top)throw Error('La imagen del ayuntamiento no contiene un sprite visible');
-  left=Math.max(0,left-2);top=Math.max(0,top-2);right=Math.min(w-1,right+2);bottom=Math.min(h-1,bottom+2);
-  const out=document.createElement('canvas');out.width=right-left+1;out.height=bottom-top+1;
-  const oc=out.getContext('2d',{willReadFrequently:true});oc.drawImage(cv,left,top,out.width,out.height,0,0,out.width,out.height);
-  const texture=new T.CanvasTexture(out);
-  texture.colorSpace=T.SRGBColorSpace;texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter;
-  texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  castleViews[index]={texture,pixels:oc.getImageData(0,0,out.width,out.height),aspect:out.width/out.height,url:out.toDataURL('image/png')};
-  if(index===0||!castleArtTexture){const v=castleViews[index];castleArtTexture=v.texture;castleArtPixels=v.pixels;castleArtAspect=v.aspect;castleArtURL=v.url;}
-  for(const el of document.querySelectorAll('#pds-shop [data-item="castle"] .pds-art'))el.innerHTML=royalBuildingArt('castle');
-  if(state.focus?.type==='castle'&&!$('buildingPanel').hidden)$('bpIcon').innerHTML=royalBuildingArt('castle');
-  last='';draw();
- }catch(err){console.warn('Ayuntamiento: se conserva el modelo anterior porque no se pudo preparar el sprite',err);}
-};
-afterVillagePaint(()=>{for(let i=0;i<4;i++){const image=new Image();image.decoding='async';image.onload=()=>prepareCastleView(image,i);image.onerror=()=>console.warn('No se pudo cargar la vista del ayuntamiento',i+1);image.src='./Ayuntamiento-'+(i+1)+'.png?v=88';}});
+// The source PNGs are presentation cards, not transparent sprites.
+// Explicit per-view crop bounds exclude the headings and decorative card borders.
+const castleCropRects=[[22,43,305,282,331,312],[35,33,285,286,337,302],[32,29,303,257,337,306],[50,36,277,289,366,322]];
+function extractCastleView(img,index){
+ const [l,t,r,b,ow,oh]=castleCropRects[index];
+ const cv=document.createElement('canvas');
+ cv.width=r-l;cv.height=b-t;
+ const c=cv.getContext('2d',{willReadFrequently:true});
+ c.drawImage(img,l*img.naturalWidth/ow,t*img.naturalHeight/oh,(r-l)*img.naturalWidth/ow,(b-t)*img.naturalHeight/oh,0,0,cv.width,cv.height);
+ const w=cv.width,h=cv.height,im=c.getImageData(0,0,w,h),p=im.data;
+ // Saturated brown architecture is the foreground; white/grey paper and grid lines are not.
+ // Keep the largest connected foreground component, rather than the surrounding card.
+ const mask=new Uint8Array(w*h),seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
+ for(let i=0;i<w*h;i++){const k=i*4,rr=p[k],gg=p[k+1],bb=p[k+2];mask[i]=p[k+3]>32&&rr-bb>12&&rr>gg-5&&Math.min(rr,gg,bb)<225?1:0;}
+ let best=[];
+ for(let i=0;i<w*h;i++){if(!mask[i]||seen[i])continue;let head=0,tail=1;queue[0]=i;seen[i]=1;
+  while(head<tail){const a=queue[head++],x=a%w,y=Math.floor(a/w);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(mask[j]&&!seen[j]){seen[j]=1;queue[tail++]=j;}}
+  }if(tail>best.length)best=Array.from(queue.subarray(0,tail));
+ }
+ if(best.length<w*h*.08)throw Error('No se pudo aislar el edificio');
+ const fg=new Uint8Array(w*h);for(const i of best)fg[i]=1;
+ // Retain the antialiased outline and enclosed architectural details, but not the printed ground grid.
+ const outside=new Uint8Array(w*h);let head=0,tail=0;
+ function visit(x,y){if(x<0||y<0||x>=w||y>=h)return;const i=y*w+x;if(fg[i]||outside[i])return;outside[i]=1;queue[tail++]=i;}
+ for(let x=0;x<w;x++){visit(x,0);visit(x,h-1);}for(let y=0;y<h;y++){visit(0,y);visit(w-1,y);}
+ while(head<tail){const i=queue[head++],x=i%w,y=Math.floor(i/w);visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1);}
+ let left=w,top=h,right=-1,bottom=-1;
+ for(let i=0;i<w*h;i++){const k=i*4,x=i%w,y=Math.floor(i/w);if(outside[i]){p[k+3]=0;continue;}
+ // Clear bright neutral openings (bell tower) without erasing cream-colored plaster.
+ if(!fg[i]&&Math.min(p[k],p[k+1],p[k+2])>230&&Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2])<12){p[k+3]=0;continue;}
+ left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}
+ c.putImageData(im,0,0);
+ const out=document.createElement('canvas');out.width=right-left+1;out.height=bottom-top+1;out.getContext('2d').drawImage(cv,left,top,out.width,out.height,0,0,out.width,out.height);return out;
+}
+function finalizeCastleViews(clean){
+ if(clean.some(v=>!v)){console.warn('Ayuntamiento: faltan vistas limpias; se conserva el modelo anterior');return;}
+ const width=512,height=560;
+ for(let i=0;i<4;i++){const source=clean[i],out=document.createElement('canvas');out.width=width;out.height=height;const c=out.getContext('2d',{willReadFrequently:true});
+ // Every view occupies the same projected width and is centered on the same bottom anchor.
+ const scale=Math.min((width-8)/source.width,(height-8)/source.height),dw=source.width*scale,dh=source.height*scale;
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(source,(width-dw)/2,height-2-dh,dw,dh);
+ const texture=new T.CanvasTexture(out);texture.colorSpace=T.SRGBColorSpace;texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ castleViews[i]={texture,pixels:c.getImageData(0,0,width,height),aspect:width/height,url:out.toDataURL('image/png')};
+ }
+ const v=castleViews[0];castleArtTexture=v.texture;castleArtPixels=v.pixels;castleArtAspect=v.aspect;castleArtURL=v.url;
+ for(const el of document.querySelectorAll('#pds-shop [data-item="castle"] .pds-art'))el.innerHTML=royalBuildingArt('castle');
+ if(state.focus?.type==='castle'&&!$('buildingPanel').hidden)$('bpIcon').innerHTML=royalBuildingArt('castle');
+ last='';draw();
+}
+afterVillagePaint(()=>{const clean=Array(4).fill(null);let finished=0;const done=()=>{if(++finished===4)finalizeCastleViews(clean);};for(let i=0;i<4;i++){const image=new Image();image.decoding='async';image.onload=()=>{try{clean[i]=extractCastleView(image,i);}catch(err){console.warn('Ayuntamiento vista '+(i+1),err);}finally{done();}};image.onerror=done;image.src='./Ayuntamiento-'+(i+1)+'.png?v=89';}});
 function castleSprite(g,b,w,d){
  const view=castleViews[buildingTurns(b)]||castleViews[0]||castleViews.find(Boolean);
  const sprite=new T.Sprite(new T.SpriteMaterial({map:view.texture,transparent:true,alphaTest:.18,depthWrite:true,toneMapped:false}));
