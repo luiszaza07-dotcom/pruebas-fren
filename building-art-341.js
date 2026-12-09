@@ -77,7 +77,7 @@ window.PDSBuildingArt=(()=>{
    if(f.style==='gable'&&p.length===3){line(p[0],p[2],pal.wood,2);line(p[1],p[2],pal.wood,2);line(lerp(p[0],p[1],.5),p[2],pal.wood,1.8);}
    ctx.restore();
   }
-  const result={canvas:cv,scale,anchorY:oy/320};cache.set(key,result);return result;
+  const top=Math.min(...faces.flatMap(f=>f.v.map(v=>P(v)[1])));const result={canvas:cv,scale,anchorY:oy/320,top};cache.set(key,result);return result;
  }
  return {supported,create};
 })();
