@@ -578,7 +578,7 @@ function refreshBuildingSelectionVisual(){
  const root=structures.children[state.buildings.indexOf(b)];
  const p=new T.Vector3(b.x+w/2,base+Math.max(1.1,w*.7),b.y+d/2);
  if(root){const bounds=new T.Box3().setFromObject(root);if(Number.isFinite(bounds.max.y))p.y=Math.max(p.y,bounds.max.y+.25);}
- p.project(camera);if(root?.userData.castleSprite){const s=root.userData.castleSprite;p.copy(s.getWorldPosition(new T.Vector3()).project(camera));p.y+=(s.scale.y+.18)*camera.projectionMatrix.elements[5];}else if(root?.userData.buildingArtSprite){const s=root.userData.buildingArtSprite;p.copy(s.getWorldPosition(new T.Vector3()).project(camera));p.y+=(s.scale.y*(1-s.center.y)+.1)*camera.projectionMatrix.elements[5];}const rect=canvas.getBoundingClientRect();
+ p.project(camera);if(root?.userData.castleSprite){const s=root.userData.castleSprite;p.copy(s.getWorldPosition(new T.Vector3()).project(camera));p.y+=(s.scale.y+.18)*camera.projectionMatrix.elements[5];}else if(root?.userData.buildingArtSprite){const s=root.userData.buildingArtSprite;p.copy(s.getWorldPosition(new T.Vector3()).project(camera));const art=s.userData.art;p.y+=((art?(art.anchorY*320-art.top)/art.scale:s.scale.y*(1-s.center.y))+.15)*camera.projectionMatrix.elements[5];}const rect=canvas.getBoundingClientRect();
  selectionLabel.hidden=p.z<-1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;
  const label=defs[b.type].name+' · Nivel '+(b.level||1);
  if(selectionLabel.textContent!==label)selectionLabel.textContent=label;
