@@ -2,6 +2,7 @@
    Canvas assets are cached per building and view; no external art or game logic. */
 window.PDSBuildingArt=(()=>{
  const supported=new Set(['hut','manor','barracks','warehouse','bakery','lumber','farm','market','church','quarry','goldmine','tower','wall','gate','fountain','windmill']);
+ for(const k of Object.keys(window.PDSUnits?.buildings||{}))supported.add(k);
  const cache=new Map();
  function create(type,w,d,yaw=Math.PI/4,pitch=Math.PI/6,level=1,phase=0){
   if(!supported.has(type))return null;
@@ -74,6 +75,7 @@ window.PDSBuildingArt=(()=>{
   }
   const a=w*.75,b=d*.74;
   switch(type){
+   case 'archery':case 'lancer_hall':case 'knight_hall':case 'healer_hall':case 'logger_hall':case 'miner_hall':{const d=window.PDSUnits.buildings[type];house(0,0,a*.94,b*.92,type==='knight_hall'?1.55:1.25,d.roof);for(const x of [-a*.35,a*.35])box(x,b*.43,.14,.14,.85,'#795238','wood');roof(0,b*.43,a*.86,.48,.85,.24,d.roof);break;}
    case 'hut':residentialHouse(0,-.10,a*.91,b*.86,.93);break;
    case 'manor':residentialHouse(0,-.10,a*.94,b*.89,1.55,true);break;
    case 'barracks':house(0,0,a*.96,b*.92,1.35,'#687580');for(const x of [-a*.40,a*.40])box(x,b*.44,.20,.20,1.52,'#8a785e','wood');break;
