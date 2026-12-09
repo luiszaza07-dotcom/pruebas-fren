@@ -1,11 +1,11 @@
 /* Original procedural isometric 2D artwork for País del Sol, edition 34.1.
    Canvas assets are cached per building and view; no external art or game logic. */
 window.PDSBuildingArt=(()=>{
- const supported=new Set(['hut','manor','barracks','warehouse','bakery','lumber','farm','market','church','quarry','goldmine','tower','wall','gate','fountain']);
+ const supported=new Set(['hut','manor','barracks','warehouse','bakery','lumber','farm','market','church','quarry','goldmine','tower','wall','gate','fountain','windmill']);
  const cache=new Map();
- function create(type,w,d,yaw=Math.PI/4,pitch=Math.PI/6,level=1){
+ function create(type,w,d,yaw=Math.PI/4,pitch=Math.PI/6,level=1,phase=0){
   if(!supported.has(type))return null;
-  const view=Math.round(yaw/(Math.PI/4)),pview=Math.round(pitch*180/Math.PI/5),key=[type,w,d,view%8,pview,level].join(':');
+  const view=((Math.round(yaw/(Math.PI/4))%8)+8)%8,pview=Math.round(pitch*180/Math.PI/5),key=[type,w,d,view,pview,level,type==='windmill'?phase:0].join(':');
   if(cache.has(key))return cache.get(key);
   yaw=view*Math.PI/4;pitch=pview*5*Math.PI/180;
   const cv=document.createElement('canvas');cv.width=cv.height=320;const ctx=cv.getContext('2d');
@@ -55,6 +55,7 @@ window.PDSBuildingArt=(()=>{
    case 'tower':box(0,0,a*.83,b*.83,2.05,pal.stone,'stone');box(0,0,a,b,.18,'#c6b99e','stone',2.04);for(let x of [-a*.35,0,a*.35])for(let z of [-b*.35,b*.35])box(x,z,.22,.20,.28,pal.stone,'stone',2.22);break;
    case 'wall':box(0,0,w*.99,d*.64,.87,pal.stone,'stone');for(let i=0;i<3;i++)box((i-1)*w*.32,0,w*.20,d*.64,.20,pal.stone,'stone',.87);break;
    case 'gate':for(let x of [-w*.34,w*.34])box(x,0,w*.23,d*.79,1.48,pal.stone,'stone');box(0,0,w*.75,d*.73,.34,pal.stone,'stone',1.14);break;
+   case 'windmill':{box(0,0,a*.66,b*.66,1.56,pal.wall,'timber');roof(0,0,a*.84,b*.84,1.56,.50,'#aa6547');const z=b*.38,y=1.52;for(let i=0;i<4;i++){const angle=phase*Math.PI/16+i*Math.PI/2;const p=(r,t)=>[Math.cos(angle)*r-Math.sin(angle)*t,y+Math.sin(angle)*r+Math.cos(angle)*t,z];face([p(.05,-.045),p(.93,-.10),p(.93,.12),p(.05,.045)],'#c7a67b','wood');}box(0,z,.16,.12,.16,pal.wood,'plain',y-.08);break;}
    case 'fountain':box(0,0,a,b,.23,pal.stone,'stone');box(0,0,a*.79,b*.79,.06,'#78a8b1','plain',.23);box(0,0,.22,.22,.82,pal.stone,'stone',.26);box(0,0,.60,.60,.14,'#c3b9a2','stone',1.02);break;
   }
   function line(a,b,c,width=1){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke();}
